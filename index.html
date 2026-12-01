@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chart archive</title>
+<style>
+:root{--ink:#14181f;--ink2:#5b6472;--line:#dde1e7;--bg:#f6f7f9;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{margin:0 0 4px;font-size:28px}.sub{color:var(--ink2);margin:0 0 20px}
+.tools{position:sticky;top:0;background:var(--bg);padding:10px 0;display:flex;gap:10px;z-index:2}
+input{flex:1;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card)}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.card h2{margin:0;font-size:20px}.meta,.note{color:var(--ink2);margin:4px 0}
+img{display:block;width:100%;height:auto;border-radius:8px;margin:8px 0}a{color:#1a56c8}
+</style></head><body><main>
+<h1>Chart archive</h1><p class="sub" id="sub"></p>
+<div class="tools"><input id="q" type="search" placeholder="Search ticker, e.g. RELIANCE" aria-label="Search ticker"><button id="s">Sorted A-Z</button></div>
+<p id="empty" class="note" hidden>No chart saved for that ticker yet.</p>
+<div id="list"></div>
+<p class="note">Charts saved from the latest post per ticker by @nishkumar1977. More tickers are added as they are archived.</p>
+</main>
+<script>
+let data=[],sort='az';
+const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){
+ const t=document.getElementById('q').value.trim().toLowerCase().replace(/^#/,'');
+ const shown=data.filter(e=>!t||e.t.toLowerCase().includes(t)||e.tag.toLowerCase().includes(t)).sort((a,b)=>sort==='az'?a.t.localeCompare(b.t):b.d.localeCompare(a.d));
+ document.getElementById('empty').hidden=shown.length>0;
+ document.getElementById('list').innerHTML=shown.map(e=>`<section class="card"><h2>${esc(e.t)}</h2><p class="meta">${esc(e.tag)} - posted ${fmt(e.d)}</p><img loading="lazy" src="photos/${encodeURIComponent(e.t)}.jpg" alt="${esc(e.t)} chart posted ${fmt(e.d)}">${e.n?`<p class="note">${esc(e.n)}</p>`:''}<a href="https://x.com/nishkumar1977/status/${esc(e.id)}">Original post on X</a></section>`).join('');
+}
+fetch('data.json').then(r=>r.json()).then(d=>{data=d;document.getElementById('sub').textContent=d.length+' entries, latest chart each';render();});
+document.getElementById('q').addEventListener('input',render);
+document.getElementById('s').addEventListener('click',e=>{sort=sort==='az'?'new':'az';e.target.textContent=sort==='az'?'Sorted A-Z':'Sorted newest';render();});
+</script></body></html>
